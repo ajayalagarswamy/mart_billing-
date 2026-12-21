@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img">
+  <defs>
+    <linearGradient id="badge" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#2f7955"/>
+      <stop offset=".58" stop-color="#174b37"/>
+      <stop offset="1" stop-color="#103b2b"/>
+    </linearGradient>
+    <linearGradient id="egg" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#fffdf3"/>
+      <stop offset=".65" stop-color="#f9d879"/>
+      <stop offset="1" stop-color="#edaa46"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#a8df83"/>
+      <stop offset="1" stop-color="#38a66a"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="92" height="92" rx="28" fill="url(#badge)"/>
+  <circle cx="48" cy="48" r="36" fill="none" stroke="#ffffff" stroke-opacity=".2" stroke-width="1.5"/>
+  <circle cx="72" cy="25" r="7" fill="#f28b62"/>
+  <circle cx="24" cy="68" r="4" fill="#f5d477"/>
+  <path d="M48 20c-11 0-23 27-23 41a23 23 0 0 0 46 0C71 47 59 20 48 20Z" fill="url(#egg)" stroke="#ffe6a2" stroke-width="2.5"/>
+  <path d="M48 56c0-10 7-18 18-20-1 10-7 18-18 20Z" fill="url(#leaf)"/>
+  <path d="M47 61c-1-8-7-13-15-14 1 8 6 14 15 14Z" fill="#73c983"/>
+  <path d="M48 61v10" fill="none" stroke="#397b4e" stroke-linecap="round" stroke-width="2.5"/>
+  <path d="m27 30 1.5 3.5L32 35l-3.5 1.5L27 40l-1.5-3.5L22 35l3.5-1.5Z" fill="#f5d477"/>
+</svg>

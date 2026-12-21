@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart - K.A.N EGG MART</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="logo" href="index.html" aria-label="K.A.N Egg Mart home">
+                <img src="images/kan-brand-mark.svg" alt="" width="48" height="48">
+                <span class="logo-copy">
+                    <span class="logo-name">K.A.N EGG MART</span>
+                    <span class="logo-tagline">FRESH PICKS · EASY CHECKOUT</span>
+                </span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Menu</a></li>
+                <li><a href="cart.html" class="cart-link">
+                    <span class="cart-link-text">Cart</span>
+                    <span class="cart-count">0</span>
+                    <span class="cart-total">₹0</span>
+                </a></li>
+                <li><a href="admin.html">Manage Menu</a></li>
+                <li><a href="sales-report.html">Sales Report</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container cart-page-container">
+        <h1 class="page-title">🛒 Your Cart</h1>
+        
+        <div class="cart-section">
+            <div id="empty-cart-msg" class="empty-cart-msg">
+                <h2>Your cart is empty</h2>
+                <p>Add items from the menu to get started!</p>
+                <a href="index.html" class="btn btn-primary" style="display: inline-block; margin-top: 20px;">Go to Menu</a>
+            </div>
+            
+            <div id="cart-content" style="display: none;">
+                <div id="cart-items">
+                    <!-- Cart items will be loaded here -->
+                </div>
+            </div>
+        </div>
+
+        <div id="bill-section" class="bill-section" style="display: none;">
+            <h2>Bill Summary</h2>
+            <p id="bill-sale-type" class="bill-sale-type"></p>
+            <div class="bill-row">
+                <span>Subtotal:</span>
+                <span id="subtotal">₹0.00</span>
+            </div>
+            <div class="bill-row">
+                <span>Tax:</span>
+                <span id="tax">₹0.00</span>
+            </div>
+            <div class="bill-row">
+                <span>Total:</span>
+                <span id="total">₹0.00</span>
+            </div>
+            <p class="billing-disclaimer">No returns, refunds, or exchanges.</p>
+
+            <!-- Payment status (shows when payment done in cash) -->
+            <div id="payment-status" style="display:none; margin-top:10px; align-items:center;">
+                <img id="cash-icon-small" src="images/cash.svg" alt="Cash" style="width:28px;height:28px;vertical-align:middle;margin-right:8px;display:inline-block;"> 
+                <span id="payment-status-text" style="vertical-align:middle;color:#2e7d32;font-weight:600">Paid in Cash</span>
+            </div>
+
+            <div class="bill-actions">
+                <button class="btn btn-danger" onclick="clearCart()">Clear Cart</button>
+                <button class="btn btn-secondary" onclick="printBill()">Print Bill</button>
+                <button class="btn btn-primary" onclick="processPayment()">Pay Now</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="payment-modal" class="payment-modal">
+        <div class="modal-content">
+            <h2>Payment</h2>
+            <p>Total Amount: <strong id="payment-amount">₹0.00</strong></p>
+            
+            <div style="margin: 15px 0; text-align: left;">
+                <label style="font-weight: 600; color: #333;">Payment Mode</label>
+                <div style="display: flex; gap: 12px; margin-top: 8px; align-items: center;">
+                    <label><input type="radio" name="payment-mode" value="UPI" checked onchange="setPaymentMode('UPI')"> UPI</label>
+                    <label><input type="radio" name="payment-mode" value="Cash" onchange="setPaymentMode('Cash')"> Cash</label>
+                </div>
+            </div>
+
+            <div id="cash-payment-art" class="cash-payment-art" hidden aria-hidden="true">
+                <img src="images/cash-payment.svg" alt="">
+                <span>Cash payment, made easy</span>
+            </div>
+            <p id="upi-info" style="font-size: 14px; color: #666;">UPI ID: <strong id="payment-upi-id">Demo mode — no payment ID configured</strong></p>
+            <p id="qr-hint" style="font-size: 14px; color: #666;">Demo QR preview only — not for payment.</p>
+            <div id="qr-code-container">
+                <!-- QR code will be generated here -->
+            </div>
+            <div id="cash-hint" style="display:none; margin-top:10px; font-size:14px; color:#666;">
+                Collect cash from customer and tap "Payment Done".
+            </div>
+            <div id="cash-input-row" style="display:none; margin-top:10px; text-align:left;">
+                <label for="payment-cash-received" style="font-weight:600; color:#333;">Cash received</label>
+                <input type="number" id="payment-cash-received" min="0" step="0.01" placeholder="Enter amount received" style="width:100%; padding:8px; margin-top:6px; border-radius:8px; border:1px solid #e2e8f0;" oninput="onCashInputChange()">
+                <div id="payment-cash-warning" class="payment-cash-warning" style="display:none; margin-top:6px; color:#d9534f; font-weight:600;">Received amount is less than total.</div>
+                <div id="payment-change-due" class="payment-change-due" style="display:none; margin-top:6px; color:#2e7d32; font-weight:700;">Change due: ₹0.00</div>
+            </div>
+            <div class="modal-actions">
+                <button class="btn btn-secondary" onclick="closePaymentModal()">Cancel</button>
+                <button id="confirm-payment-btn" class="btn btn-primary" onclick="confirmPayment()">Payment Done</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="payment-success-modal" class="payment-success-modal" style="display:none;" role="dialog" aria-modal="true" aria-labelledby="payment-success-title">
+        <div id="payment-confetti" class="payment-confetti" aria-hidden="true"></div>
+        <div class="payment-success-card">
+            <button type="button" class="success-close" onclick="closePaymentSuccess()" aria-label="Close payment confirmation">×</button>
+            <div class="success-party" aria-hidden="true">🎉 🎊 ✨</div>
+            <div class="success-check" aria-hidden="true">✓</div>
+            <p class="success-eyebrow">Payment received</p>
+            <h2 id="payment-success-title">Thank you!</h2>
+            <p class="success-details"><span id="success-sale-type">Retail</span> sale · <span id="success-payment-method">UPI</span></p>
+            <p class="success-amount" id="success-payment-amount">₹0.00</p>
+            <div class="success-actions">
+                <button type="button" class="btn btn-secondary" onclick="closePaymentSuccess()">Done</button>
+                <button type="button" class="btn btn-primary" id="print-success-bill">Print receipt</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/cart.js"></script>
+</body>
+</html>
+

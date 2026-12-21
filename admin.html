@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Menu - K.A.N EGG MART</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="logo" href="index.html" aria-label="K.A.N Egg Mart home">
+                <img src="images/kan-brand-mark.svg" alt="" width="48" height="48">
+                <span class="logo-copy">
+                    <span class="logo-name">K.A.N EGG MART</span>
+                    <span class="logo-tagline">FRESH PICKS · EASY CHECKOUT</span>
+                </span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Menu</a></li>
+                <li><a href="cart.html" class="cart-link">
+                    <span class="cart-link-text">Cart</span>
+                    <span class="cart-count">0</span>
+                    <span class="cart-total">₹0</span>
+                </a></li>
+                <li><a href="admin.html">Manage Menu</a></li>
+                <li><a href="sales-report.html">Sales Report</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <h1 class="page-title">Manage Menu</h1>
+        
+        <!-- Add/Edit Menu Item Form -->
+        <div class="admin-section">
+            <h2>➕ Add/Edit Menu Item</h2>
+            <form id="menu-form">
+                <div class="form-group">
+                    <label for="item-name">Item Name *</label>
+                    <input type="text" id="item-name" name="name" required placeholder="e.g., White Eggs">
+                </div>
+                
+                <div id="brand-group" class="form-group">
+                    <label for="item-brand">Brand</label>
+                    <select id="item-brand" name="brand">
+                        <option value="">Select a saved brand</option>
+                        <option value="__new_brand__">Add a new brand...</option>
+                    </select>
+                    <div id="new-brand-group" hidden>
+                        <label for="item-new-brand">New brand name</label>
+                        <input type="text" id="item-new-brand" name="new-brand" maxlength="60" placeholder="Enter a brand name">
+                        <button type="button" class="btn btn-secondary" onclick="saveNewProductBrand()" style="margin-top: 8px; padding: 8px 14px;">Save brand</button>
+                    </div>
+                    <small id="brand-hint" style="color: #666; display: block; margin-top: 5px;">Required for Bakery, Grocery, and Dairy products. Saved brands remain available for future entries.</small>
+                </div>
+
+                <div id="pack-size-group" class="form-group">
+                    <label for="item-pack-size">Pack size</label>
+                    <select id="item-pack-size" name="pack-size">
+                        <option value="">Select a pack size</option>
+                        <option value="standard">Standard / not specified</option>
+                        <option value="100g">100g</option>
+                        <option value="250g">250g</option>
+                        <option value="500g">500g</option>
+                        <option value="1kg">1kg</option>
+                        <option value="100ml">100ml</option>
+                        <option value="250ml">250ml</option>
+                        <option value="500ml">500ml</option>
+                        <option value="1L">1L</option>
+                        <option value="5L">5L</option>
+                        <option value="piece">Piece</option>
+                        <option value="custom">Other size...</option>
+                    </select>
+                    <div id="custom-pack-size-group" hidden>
+                        <label for="item-custom-pack-size">Custom pack size</label>
+                        <input type="text" id="item-custom-pack-size" name="custom-pack-size" maxlength="30" placeholder="e.g., 750g">
+                    </div>
+                    <small style="color: #666; display: block; margin-top: 5px;">Add one entry per product, brand, and pack size. Each entry has its own price and stock.</small>
+                </div>
+
+                <div id="mrp-group" class="form-group">
+                    <label for="item-mrp">MRP (₹) *</label>
+                    <input type="number" id="item-mrp" name="mrp" required min="0.01" step="0.01" placeholder="50.00" oninput="syncRetailPriceFromMrp()">
+                </div>
+
+                <div class="form-group">
+                    <label for="item-price">Retail Selling Price (₹) *</label>
+                    <input type="number" id="item-price" name="price" required min="0.01" step="0.01" placeholder="Defaults to MRP" oninput="markRetailPriceManual()">
+                    <small style="color: #666; display: block; margin-top: 5px;">Defaults to MRP; you can set a different retail price.</small>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-wholesale-price">Wholesale Price (₹)</label>
+                    <input type="number" id="item-wholesale-price" name="wholesale-price" min="0" step="0.01" placeholder="Defaults to retail price">
+                </div>
+
+                <div id="initial-stock-group" class="form-group">
+                    <label for="item-stock">Available stock (packs)</label>
+                    <input type="number" id="item-stock" name="stock" min="0" step="1" value="0" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="item-category">Category</label>
+                    <select id="item-category" name="category">
+                        <option value="eggs">Eggs</option>
+                        <option value="dairy">Dairy</option>
+                        <option value="bakery">Bakery</option>
+                        <option value="grocery">Grocery</option>
+                        <option value="other">Other</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="item-diet-type">Food type *</label>
+                    <select id="item-diet-type" name="diet-type" required>
+                        <option value="">Select Veg or Non-Veg</option>
+                        <option value="veg">Vegetarian</option>
+                        <option value="nonveg">Non-Vegetarian</option>
+                    </select>
+                    <small style="color: #666; display: block; margin-top: 5px;">This label appears on the product card.</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="image-url">Image URL</label>
+                    <input type="text" id="image-url" name="image-url" placeholder="https://example.com/image.jpg">
+                    <small style="color: #666; display: block; margin-top: 5px;">Or upload an image below</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="item-image">Upload Image</label>
+                    <input type="file" id="item-image" name="image" accept="image/*">
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Add Item</button>
+                <button type="button" class="btn btn-secondary" onclick="resetForm()" style="margin-left: 10px;">Reset</button>
+            </form>
+        </div>
+
+        <!-- UPI ID Configuration -->
+        <div class="admin-section">
+            <h2>💳 Payment Settings</h2>
+            <div class="form-group">
+                <label for="upi-id-input">UPI ID</label>
+                <input type="text" id="upi-id-input" placeholder="your-upi-id@paytm" style="max-width: 400px;">
+                <button type="button" class="btn btn-primary" onclick="saveUPIId()" style="margin-top: 10px;">Save UPI ID</button>
+            </div>
+            
+            <div class="form-group" style="margin-top: 25px;">
+                <label for="qr-code-upload">Static QR Code Image (Optional)</label>
+                <p style="font-size: 14px; color: #666; margin-bottom: 10px;">
+                    Upload your real payment QR before accepting live payments. Until a real UPI ID or QR is configured, checkout shows a non-scannable demo QR and prevents UPI payments from being recorded.
+                </p>
+                <input type="file" id="qr-code-upload" accept="image/*" onchange="handleQRCodeUpload(event)" style="margin-bottom: 10px;">
+                <div id="qr-code-preview" style="margin-top: 15px; display: none;">
+                    <p style="font-size: 14px; color: #28a745; margin-bottom: 10px;">✓ QR Code uploaded successfully</p>
+                    <img id="qr-code-preview-img" src="" alt="QR Code Preview" style="max-width: 200px; border-radius: 10px; border: 2px solid #e2e8f0;">
+                    <button type="button" class="btn btn-danger" onclick="removeQRCode()" style="margin-top: 10px; margin-left: 10px;">Remove QR Code</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Menu Items List -->
+        <div class="admin-section">
+            <h2>📋 Current Menu Items <span style="font-size: 16px; font-weight: 400; color: #666;">(Click price to edit quickly)</span></h2>
+            <div id="menu-items-list" class="menu-items-list">
+                <!-- Menu items will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
+

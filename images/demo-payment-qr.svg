@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 210 210" width="210" height="210">
+  <rect width="210" height="210" rx="8" fill="#fff"/>
+  <g fill="#173b29">
+    <path d="M12 12h54v54H12zM20 20v38h38V20z" fill-rule="evenodd"/>
+    <path d="M28 28h22v22H28z"/>
+    <path d="M144 12h54v54h-54zM152 20v38h38V20z" fill-rule="evenodd"/>
+    <path d="M160 28h22v22h-22z"/>
+    <path d="M12 144h54v54H12zM20 152v38h38v-38z" fill-rule="evenodd"/>
+    <path d="M28 160h22v22H28z"/>
+    <path d="M78 14h10v10H78zM94 14h10v10H94zM110 14h10v10h-10zM126 14h10v10h-10z"/>
+    <path d="M78 30h10v10H78zM110 30h10v10h-10zM126 30h10v10h-10z"/>
+    <path d="M78 46h10v10H78zM94 46h10v10H94zM126 46h10v10h-10z"/>
+    <path d="M78 62h10v10H78zM94 62h10v10H94zM110 62h10v10h-10z"/>
+    <path d="M14 78h10v10H14zM30 78h10v10H30zM46 78h10v10H46zM62 78h10v10H62z"/>
+    <path d="M78 78h10v10H78zM94 78h10v10H94zM126 78h10v10h-10zM144 78h10v10h-10zM160 78h10v10h-10zM176 78h10v10h-10zM192 78h6v10h-6z"/>
+    <path d="M14 94h10v10H14zM46 94h10v10H46zM78 94h10v10H78zM110 94h10v10h-10zM144 94h10v10h-10zM176 94h10v10h-10z"/>
+    <path d="M30 110h10v10H30zM62 110h10v10H62zM94 110h10v10H94zM126 110h10v10h-10zM160 110h10v10h-10zM192 110h6v10h-6z"/>
+    <path d="M14 126h10v10H14zM46 126h10v10H46zM78 126h10v10H78zM110 126h10v10h-10zM144 126h10v10h-10zM176 126h10v10h-10z"/>
+    <path d="M78 144h10v10H78zM94 144h10v10H94zM110 144h10v10h-10zM126 144h10v10h-10z"/>
+    <path d="M78 160h10v10H78zM110 160h10v10h-10zM142 160h10v10h-10zM158 160h10v10h-10zM190 160h8v10h-8z"/>
+    <path d="M78 176h10v10H78zM94 176h10v10H94zM126 176h10v10h-10zM158 176h10v10h-10zM174 176h10v10h-10z"/>
+    <path d="M94 192h10v6H94zM126 192h10v6h-10zM158 192h10v6h-10zM190 192h8v6h-8z"/>
+  </g>
+  <rect x="69" y="86" width="72" height="38" rx="8" fill="#fff" stroke="#d8e6dc" stroke-width="2"/>
+  <text x="105" y="110" fill="#b13d2d" font-family="Arial, sans-serif" font-size="17" font-weight="800" text-anchor="middle">DEMO</text>
+</svg>

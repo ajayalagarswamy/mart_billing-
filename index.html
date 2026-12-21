@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>K.A.N EGG MART - Menu</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="logo" href="index.html" aria-label="K.A.N Egg Mart home">
+                <img src="images/kan-brand-mark.svg" alt="" width="48" height="48">
+                <span class="logo-copy">
+                    <span class="logo-name">K.A.N EGG MART</span>
+                    <span class="logo-tagline">FRESH PICKS · EASY CHECKOUT</span>
+                </span>
+            </a>
+            <!-- Last payment badge: updated after payments (paid/declined) -->
+            <div id="last-payment-badge" class="last-payment-badge" title="Last payment status" style="display:none; margin-left:12px; font-weight:600;color:#2e7d32"></div>
+            <ul class="nav-links">
+                <li><a href="index.html">Menu</a></li>
+                <li><a href="cart.html" class="cart-link">
+                    <span class="cart-link-text">Cart</span>
+                    <span class="cart-count">0</span>
+                    <span class="cart-total">₹0</span>
+                </a></li>
+                <li><a href="admin.html">Manage Menu</a></li>
+                <li><a href="sales-report.html">Sales Report</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <div class="container">
+        <section class="store-hero" aria-labelledby="store-hero-title">
+            <div class="store-hero-copy">
+                <p class="store-kicker">K.A.N EGG MART <span>·</span> YOUR EVERYDAY MARKET</p>
+                <h1 id="store-hero-title">Good food.<br><span>Easy everyday shopping.</span></h1>
+                <p class="store-hero-description">Explore eggs, dairy, bakery and grocery picks with clear retail and wholesale prices.</p>
+                <div class="store-hero-actions">
+                    <a href="#menu-container" class="btn btn-primary">Explore products</a>
+                    <a href="cart.html" class="store-cart-link">View your cart <span aria-hidden="true">→</span></a>
+                </div>
+                <div class="store-benefits">
+                    <div><strong>Retail + wholesale</strong><span>Choose the option that suits you</span></div>
+                    <div><strong>Simple checkout</strong><span>Review everything before paying</span></div>
+                </div>
+            </div>
+            <div class="store-hero-art" aria-hidden="true">
+                <div class="store-hero-orbit"></div>
+                <img src="images/kan-brand-mark.svg" alt="">
+                <span class="store-hero-art-label">GOODNESS FOR EVERYDAY</span>
+            </div>
+        </section>
+        <h2 class="page-title" id="featured-products">Shop our collection</h2>
+        <div id="menu-container" class="menu-container">
+            <!-- Menu items will be loaded here -->
+        </div>
+    </div>
+
+    <dialog id="product-selection-dialog" class="product-selection-dialog" aria-labelledby="product-selection-title">
+        <form id="product-selection-form" class="product-selection-form">
+            <h2 id="product-selection-title">Choose product options</h2>
+            <label for="selection-product">Product</label>
+            <select id="selection-product" name="product" required></select>
+
+            <label for="selection-brand">Brand</label>
+            <select id="selection-brand" name="itemId" required></select>
+
+            <label for="selection-pack-size">Pack size</label>
+            <select id="selection-pack-size" name="packSize" required></select>
+
+            <label for="selection-pack-count">Number of packs</label>
+            <input id="selection-pack-count" name="packCount" type="number" min="1" step="1" value="1" required>
+            <p id="selection-price" class="selection-price"></p>
+            <p id="selection-availability" class="selection-availability" aria-live="polite"></p>
+
+            <div class="product-selection-actions">
+                <button id="cancel-product-selection" class="btn btn-secondary" type="button">Cancel</button>
+                <button class="btn" type="submit">Add to Cart</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <script src="js/utils.js"></script>
+    <script src="js/menu.js"></script>
+</body>
+</html>
+
