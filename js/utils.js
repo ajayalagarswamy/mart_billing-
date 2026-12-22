@@ -380,6 +380,7 @@ function printSale(sale) {
                 .totals .row { display:flex; justify-content:space-between; font-weight:700; padding:4px 0; }
                 .meta { margin-top:8px; font-size:10px; color:#333; }
                 .disclaimer { margin-top:8px; padding:5px 2px; border-top:1px dashed #999; border-bottom:1px dashed #999; text-align:center; font-size:10px; font-weight:700; }
+                .store-details { margin-top:10px; text-align:center; font-size:10px; line-height:1.5; }
                 @media print { body { width:72mm; margin:0 auto; padding:3mm; } }
             </style>
         </head>
@@ -414,7 +415,12 @@ function printSale(sale) {
 
             <div class="meta">Payment: ${sale.paymentMethod || 'Unknown'}${sale.status ? ' • ' + sale.status : ''}</div>
             <div class="disclaimer">No returns, refunds, or exchanges.</div>
-            <div style="margin-top:14px; font-size:12px; color:#666; text-align:center;">Thank you for shopping!</div>
+            <div class="store-details">
+                <div>Mobile: 9876543210</div>
+                <div>Working days: All Days</div>
+                <div>Timing: 6:00 to 22:00</div>
+                <div style="margin-top:8px; color:#666; font-size:12px;">Thank you for shopping!</div>
+            </div>
         </body>
         </html>
     `;

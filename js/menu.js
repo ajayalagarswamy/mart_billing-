@@ -21,77 +21,37 @@ function getDefaultImageCredit(imageUrl) {
 
 // Load and display menu items
 function loadMenu() {
-    const menuItems = getFromStorage('menuItems') || [];
+    const allMenuItems = getFromStorage('menuItems') || [];
     const menuContainer = document.getElementById('menu-container');
     
     if (!menuContainer) return;
+
+    const category = normalizeMenuValue(menuContainer.dataset.category);
+    const menuItems = category
+        ? allMenuItems.filter(item => normalizeMenuValue(item.category) === category)
+        : allMenuItems;
     
-    if (menuItems.length === 0) {
-        menuContainer.innerHTML = '<p class="no-items">No menu items available. Add items from Admin page.</p>';
+    if (category && menuItems.length === 0) {
+        menuContainer.innerHTML = '<p class="no-items">No products in this category yet. <a href="index.html">Back to the Main Menu</a></p>';
         return;
     }
     
     const cart = getFromStorage('cart') || [];
-    const productGroups = [];
-    const productGroupsByKey = new Map();
-    menuItems.forEach(item => {
-        if (!requiresProductSelection(item)) {
-            productGroups.push({ item, variants: [item] });
-            return;
-        }
+    if (category) {
+        menuContainer.innerHTML = menuItems.map(item => renderCategoryProductCard(item, cart)).join('');
+        return;
+    }
 
-        const key = `${String(item.category || '').toLowerCase()}\u0000${String(item.name || '').trim().toLowerCase()}`;
-        let group = productGroupsByKey.get(key);
-        if (!group) {
-            group = { item, variants: [] };
-            productGroupsByKey.set(key, group);
-            productGroups.push(group);
-        }
-        group.variants.push(item);
-    });
-
-    menuContainer.innerHTML = productGroups.map(({ item, variants }) => {
-        const usesMrp = requiresProductSelection(item);
-        const variantIds = new Set(variants.map(variant => variant.id));
+    const productCards = menuItems
+        .filter(item => !requiresProductSelection(item))
+        .map(item => {
         const currentQuantity = cart
-            .filter(cartItem => variantIds.has(cartItem.itemId))
+            .filter(cartItem => cartItem.itemId === item.id)
             .reduce((sum, cartItem) => sum + cartItem.quantity, 0);
-        if (usesMrp) {
-            const hasAvailableVariant = variants.some(variant =>
-                typeof variant.stock !== 'number' || variant.stock > 0
-            );
-            const availableOptionCount = variants.filter(variant =>
-                typeof variant.stock !== 'number' || variant.stock > 0
-            ).length;
-            return `
-                <div class="menu-item-card">
-                    <div class="item-image" onclick="addToCart('${item.id}')">
-                        <img src="${item.image}" alt="${escapeHtml(item.name)}" loading="lazy" decoding="async">
-                    </div>
-                    <div class="item-info">
-                        <h3>${escapeHtml(item.name)}</h3>
-                        <span class="menu-item-category">${escapeHtml(item.category || 'Fresh picks')}</span>
-                        ${getDietTypeBadge(item.dietType)}
-                        <p class="item-price">Choose options</p>
-                        <div style="font-size:13px; color:${hasAvailableVariant ? '#666' : '#d9534f'}; font-weight:600;">
-                            ${hasAvailableVariant
-                                ? `${availableOptionCount} option${availableOptionCount === 1 ? '' : 's'} available. Select brand and pack size to view price and stock.`
-                                : 'Out of stock'}
-                        </div>
-                        ${currentQuantity > 0 ? `<p class="menu-item-category">${currentQuantity} in cart</p>` : ''}
-                        <button class="add-to-cart-btn" onclick="event.stopPropagation(); addToCart('${item.id}')" ${hasAvailableVariant ? '' : 'disabled'}>
-                            ${hasAvailableVariant ? 'Select Product' : 'Out of Stock'}
-                        </button>
-                    </div>
-                </div>
-            `;
-        }
 
         const isWhiteEggs = normalizeMenuValue(item.name) === 'white eggs'
             && normalizeMenuValue(item.category) === 'eggs';
         const price = getItemPrice(item, 'retail');
-        const mrp = Number(item.mrp ?? item.price) || 0;
-        const discounted = price < mrp;
         
         const availableStock = typeof item.stock === 'number' ? item.stock : Infinity;
         const outOfStock = availableStock <= 0;
@@ -143,10 +103,8 @@ function loadMenu() {
                 <span class="menu-item-category">${item.category || 'Fresh picks'}</span>
                 ${getDietTypeBadge(item.dietType)}
                 ${item.brand ? `<span class="menu-item-brand">${escapeHtml(item.brand)}</span>` : ''}
-                ${usesMrp ? `<span class="menu-item-brand">Pack: ${escapeHtml(getItemPackSize(item))}</span>` : ''}
                 ${getDefaultImageCredit(item.image)}
                 <p class="item-price">${formatCurrency(price)}</p>
-                ${usesMrp ? `<p class="item-mrp">MRP: ${discounted ? `<s>${formatCurrency(mrp)}</s>` : formatCurrency(mrp)}</p>` : ''}
                 <div style="font-size:13px; color:${outOfStock ? '#d9534f' : '#666'}; font-weight:600;">${outOfStock ? 'Out of stock' : 'Stock: ' + availableStock}</div>
                 ${currentQuantity > 0 ? `<p class="menu-item-category">${currentQuantity} in cart</p>` : ''}
                 <div class="menu-order-controls">
@@ -161,7 +119,73 @@ function loadMenu() {
             </div>
         </div>
     `;
-    }).join('');
+    });
+
+    const categoryCards = Object.keys(CATEGORY_PAGE_DETAILS)
+        .map(category => renderCategoryBrowseCard(category));
+    menuContainer.innerHTML = [...productCards, ...categoryCards].join('');
+}
+
+function renderCategoryBrowseCard(category) {
+    const details = CATEGORY_PAGE_DETAILS[category];
+    const categoryIcons = { dairy: '🥛', bakery: '🍞', grocery: '🛒' };
+    const categoryUrl = `category.html?category=${encodeURIComponent(category)}`;
+    return `
+        <div class="menu-item-card">
+            <div class="item-image category-card-image" aria-hidden="true">
+                <span>${categoryIcons[category]}</span>
+            </div>
+            <div class="item-info">
+                <span class="menu-item-category">Shop by category</span>
+                <h3>${escapeHtml(details.label)}</h3>
+                <p class="category-card-description">Browse available brands, pack sizes, and prices.</p>
+                <a class="add-to-cart-btn category-browse-link" href="${categoryUrl}">Shop ${escapeHtml(details.label)}</a>
+            </div>
+        </div>
+    `;
+}
+
+function renderCategoryProductCard(item, cart) {
+    const inCart = cart
+        .filter(cartItem => cartItem.itemId === item.id)
+        .reduce((sum, cartItem) => sum + cartItem.quantity, 0);
+    const stock = typeof item.stock === 'number' ? item.stock : Infinity;
+    const remainingStock = Number.isFinite(stock) ? Math.max(0, stock - inCart) : Infinity;
+    const outOfStock = remainingStock <= 0;
+    const price = getItemPrice(item, 'retail');
+    const mrp = Number(item.mrp ?? item.price) || 0;
+    const discounted = price < mrp;
+
+    return `
+        <div class="menu-item-card">
+            <div class="item-image">
+                <img src="${escapeHtml(item.image || 'images/kan-brand-mark.svg')}" alt="${escapeHtml(item.name)}"
+                    loading="lazy" decoding="async" onerror="this.onerror=null; this.src='images/kan-brand-mark.svg';">
+            </div>
+            <div class="item-info">
+                <h3>${escapeHtml(item.name)}</h3>
+                <span class="menu-item-brand">${escapeHtml(item.brand || 'No brand')}</span>
+                <span class="menu-item-brand">Pack: ${escapeHtml(getItemPackSize(item))}</span>
+                ${getDietTypeBadge(item.dietType)}
+                <p class="item-price">${formatCurrency(price)}</p>
+                <p class="item-mrp">MRP: ${discounted ? `<s>${formatCurrency(mrp)}</s>` : formatCurrency(mrp)}</p>
+                <div style="font-size:13px; color:${outOfStock ? '#d9534f' : '#666'}; font-weight:600;">
+                    ${outOfStock ? 'Out of stock' : Number.isFinite(remainingStock) ? `Available: ${remainingStock} packs` : 'Stock not tracked'}
+                </div>
+                ${inCart > 0 ? `<p class="menu-item-category">${inCart} in cart</p>` : ''}
+                <div class="menu-order-controls">
+                    <label class="sr-only" for="menu-quantity-${escapeHtml(item.id)}">Quantity for ${escapeHtml(item.name)} ${escapeHtml(item.brand || '')}</label>
+                    <input id="menu-quantity-${escapeHtml(item.id)}" class="menu-quantity-input" type="number" min="1"
+                        ${Number.isFinite(remainingStock) ? `max="${remainingStock}"` : ''}
+                        value="1" step="1" ${outOfStock ? 'disabled' : ''}>
+                    <button class="add-to-cart-btn" onclick="addCategoryProductToCart('${escapeHtml(item.id)}', this.parentElement.querySelector('.menu-quantity-input').value)"
+                        ${outOfStock ? 'disabled' : ''}>
+                        ${outOfStock ? 'Out of Stock' : 'Add to Cart'}
+                    </button>
+                </div>
+            </div>
+        </div>
+    `;
 }
 
 // Add item to cart
@@ -187,6 +211,22 @@ function addToCart(itemId, requestedQuantity = 1) {
     }
 
     addMenuItemToCart(item, '', quantity);
+}
+
+function addCategoryProductToCart(itemId, requestedQuantity = 1) {
+    const item = (getFromStorage('menuItems') || []).find(menuItem => menuItem.id === itemId);
+    if (!item || !requiresProductSelection(item)) {
+        alert('This product is not available in the selected category.');
+        return;
+    }
+
+    const quantity = Number(requestedQuantity);
+    if (!Number.isInteger(quantity) || quantity < 1) {
+        alert('Please enter a valid whole-number quantity.');
+        return;
+    }
+
+    addMenuItemToCart(item, getItemPackSize(item), quantity, item.brand || '');
 }
 
 function addToCartWithSaleMode(itemId, saleType, requestedQuantity = 1) {
@@ -502,6 +542,40 @@ function updateProductMenuQuantity(itemId, change) {
     loadMenu();
 }
 
+const CATEGORY_PAGE_DETAILS = {
+    dairy: {
+        label: 'Dairy',
+        description: 'Choose a dairy product by brand and pack size, then add the quantity you need to your cart.'
+    },
+    bakery: {
+        label: 'Bakery',
+        description: 'Browse bakery products by brand and pack size, then add the quantity you need to your cart.'
+    },
+    grocery: {
+        label: 'Grocery',
+        description: 'Browse grocery products by brand and pack size, then add the quantity you need to your cart.'
+    }
+};
+
+function initializeCategoryPage() {
+    const menuContainer = document.getElementById('menu-container');
+    if (!menuContainer || !menuContainer.hasAttribute('data-category-page')) return true;
+
+    const category = normalizeMenuValue(new URLSearchParams(window.location.search).get('category'));
+    const details = CATEGORY_PAGE_DETAILS[category];
+    if (!details) {
+        window.location.replace('index.html');
+        return false;
+    }
+
+    menuContainer.dataset.category = category;
+    document.title = `${details.label} - K.A.N EGG MART`;
+    document.getElementById('category-page-title').textContent = `Shop ${details.label}`;
+    document.getElementById('category-page-description').textContent = details.description;
+    document.getElementById('category-products-title').textContent = `${details.label} Products`;
+    return true;
+}
+
 // Update cart count and total in header
 function updateCartCount() {
     const cart = getFromStorage('cart') || [];
@@ -548,6 +622,7 @@ function showNotification(message) {
 // Initialize menu page
 document.addEventListener('DOMContentLoaded', function() {
     initializeDefaultData();
+    if (!initializeCategoryPage()) return;
     const productSelect = document.getElementById('selection-product');
     const brandSelect = document.getElementById('selection-brand');
     const packSizeSelect = document.getElementById('selection-pack-size');

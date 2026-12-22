@@ -180,12 +180,6 @@ function closePaymentModal() {
     if (modal) modal.style.display = 'none';
 }
 
-function isDemoPaymentMode() {
-    const storedUpiId = getFromStorage('upiId');
-    return !getFromStorage('staticQRCode')
-        && (!storedUpiId || storedUpiId === 'your-upi-id@paytm');
-}
-
 // Set payment mode (UPI or Cash)
 function setPaymentMode(mode, upiId, amount) {
     currentPaymentMode = mode;
@@ -202,11 +196,8 @@ function setPaymentMode(mode, upiId, amount) {
     const changeDisplay = document.getElementById('payment-change-due');
     const upiIdText = document.getElementById('payment-upi-id');
     const staticQRCode = getFromStorage('staticQRCode');
-    const isDemoPayment = isDemoPaymentMode();
-    const confirmPaymentButton = document.getElementById('confirm-payment-btn');
-    if (confirmPaymentButton) {
-        confirmPaymentButton.disabled = mode !== 'Cash' && isDemoPayment;
-    }
+    const hasUpiId = effectiveUpi !== 'your-upi-id@paytm';
+    const isDemoPayment = !staticQRCode && !hasUpiId;
     
     if (mode === 'Cash') {
         if (qrContainer) {
@@ -255,7 +246,7 @@ function setPaymentMode(mode, upiId, amount) {
         }
         if (upiIdText) {
             if (staticQRCode) {
-                upiIdText.textContent = effectiveUpi + ' (Static QR Code)';
+                upiIdText.textContent = hasUpiId ? effectiveUpi + ' (Static QR Code)' : 'Static QR Code uploaded';
             } else if (isDemoPayment) {
                 upiIdText.textContent = 'Demo mode — no payment ID configured';
             } else {
@@ -264,8 +255,8 @@ function setPaymentMode(mode, upiId, amount) {
         }
         if (qrHint) {
             qrHint.textContent = isDemoPayment
-                ? 'Demo only. Configure a real UPI ID or upload your QR before recording a UPI payment.'
-                : 'Scan the QR code below to pay';
+                ? 'Demo only. This QR cannot make a payment. Payment Done records a local demo sale only.'
+                : 'Verify the payment is received in your UPI app before tapping Payment Done.';
         }
     }
 }
@@ -297,14 +288,12 @@ function onCashInputChange() {
 // Confirm payment
 function confirmPayment() {
     if (!currentBill) return;
-    if (currentPaymentMode === 'UPI' && isDemoPaymentMode()) {
-        alert('UPI payment is disabled in demo mode. Configure a real UPI ID or upload your payment QR in Manage Menu.');
-        return;
-    }
 
     // Ensure payment method stored
     currentBill.paymentMethod = currentPaymentMode || 'UPI';
-    currentBill.status = 'paid';
+    currentBill.demoPayment = currentBill.paymentMethod === 'UPI'
+        && !getFromStorage('staticQRCode')
+        && (!getFromStorage('upiId') || getFromStorage('upiId') === 'your-upi-id@paytm');
 
     // If payment is cash, validate received amount and compute change
     if ((currentBill.paymentMethod || '').toLowerCase() === 'cash') {
@@ -320,6 +309,8 @@ function confirmPayment() {
         currentBill.received = Math.round(received * 100) / 100;
         currentBill.changeDue = Math.round((received - total) * 100) / 100;
     }
+
+    currentBill.status = 'paid';
 
     // Save sale to localStorage
     const sales = getFromStorage('sales') || [];
@@ -343,21 +334,23 @@ function confirmPayment() {
     try { if (typeof loadMenu === 'function') loadMenu(); } catch (e) { /* ignore */ }
 
     // Update header badge
-    setLastPaymentBadge('Paid', savedSale.paymentMethod || '');
+    setLastPaymentBadge(savedSale.demoPayment ? 'Demo' : 'Paid', savedSale.paymentMethod || '');
 
-    // If payment was cash, show payment status and print receipt automatically
-    if ((savedSale.paymentMethod || '').toLowerCase() === 'cash') {
-        const status = document.getElementById('payment-status');
-        if (status) status.style.display = 'flex';
-        const statusText = document.getElementById('payment-status-text');
-        if (statusText) {
-            if (typeof savedSale.changeDue !== 'undefined') {
-                statusText.textContent = `Paid in Cash • Change: ${formatCurrency(savedSale.changeDue)}`;
-            } else {
-                statusText.textContent = 'Paid in Cash';
-            }
+    // Show payment status only after the paid sale has been saved.
+    const status = document.getElementById('payment-status');
+    const statusText = document.getElementById('payment-status-text');
+    const cashIcon = document.getElementById('cash-icon-small');
+    if (status) status.style.display = 'flex';
+    const isCashPayment = (savedSale.paymentMethod || '').toLowerCase() === 'cash';
+    if (cashIcon) cashIcon.style.display = isCashPayment ? 'inline-block' : 'none';
+    if (statusText) {
+        if (savedSale.demoPayment) {
+            statusText.textContent = 'Demo sale recorded — no real payment was processed.';
+        } else if (isCashPayment && typeof savedSale.changeDue !== 'undefined') {
+            statusText.textContent = `Paid in Cash • Change: ${formatCurrency(savedSale.changeDue)}`;
+        } else {
+            statusText.textContent = `Payment completed via ${savedSale.paymentMethod || 'Payment'}`;
         }
-        try { printSale(savedSale); } catch (e) { console.error('printSale error', e); }
     }
 
     // Close modal
@@ -397,9 +390,11 @@ function showPaymentSuccess(sale) {
     const saleType = document.getElementById('success-sale-type');
     const paymentMethod = document.getElementById('success-payment-method');
     const amount = document.getElementById('success-payment-amount');
+    const eyebrow = modal.querySelector('.success-eyebrow');
     if (saleType) saleType.textContent = getSaleModeLabel(sale.saleType);
     if (paymentMethod) paymentMethod.textContent = sale.paymentMethod || 'Payment';
     if (amount) amount.textContent = formatCurrency(sale.total);
+    if (eyebrow) eyebrow.textContent = sale.demoPayment ? 'Demo payment recorded' : 'Payment received';
 
     launchPaymentConfetti();
 
@@ -422,8 +417,18 @@ function launchPaymentConfetti() {
     for (let index = 0; index < 60; index += 1) {
         const piece = document.createElement('span');
         piece.className = 'confetti-piece';
-        piece.style.setProperty('--left', `${Math.random() * 100}%`);
-        piece.style.setProperty('--drift', `${Math.random() * 180 - 90}px`);
+        const fromLeft = index % 2 === 0;
+        const angle = fromLeft
+            ? (Math.random() * 140 - 70)
+            : (Math.random() * 140 + 110);
+        const distance = 100 + Math.random() * 220;
+        const radians = angle * Math.PI / 180;
+        piece.style.setProperty('--left', fromLeft ? '12%' : '88%');
+        piece.style.setProperty('--top', `${28 + Math.random() * 20}%`);
+        piece.style.setProperty('--drift-x', `${Math.cos(radians) * distance}px`);
+        piece.style.setProperty('--drift-y', `${Math.sin(radians) * distance}px`);
+        piece.style.setProperty('--fall', `${100 + Math.random() * 180}px`);
+        piece.style.setProperty('--rotation', `${Math.random() * 1080 - 540}deg`);
         piece.style.setProperty('--duration', `${2.2 + Math.random() * 1.5}s`);
         piece.style.setProperty('--delay', `${Math.random() * 0.7}s`);
         piece.style.setProperty('--color', colors[index % colors.length]);
@@ -462,148 +467,13 @@ function cancelPayment() {
 
 // Print bill
 function printBill() {
-    syncCartPricesForMode();
-    const cart = getFromStorage('cart') || [];
-    
-    if (cart.length === 0) {
-        alert('Cart is empty');
+    const sales = getFromStorage('sales') || [];
+    const lastSale = sales[sales.length - 1];
+    if (!lastSale || lastSale.status !== 'paid') {
+        showNotification('Complete payment before printing the receipt.');
         return;
     }
-    
-    const saleType = getCartSaleType(cart);
-    const totals = calculateTotal();
-    const printWindow = window.open('', '_blank');
-    
-    const billHtml = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-            <title>${getSaleModeLabel(saleType)} Bill - K.A.N EGG MART</title>
-            <style>
-                @page { size: 80mm auto; margin: 0; }
-                body {
-                    font-family: "Courier New", monospace;
-                    font-size: 12px;
-                    padding: 3mm;
-                    width: 72mm;
-                    margin: 0 auto;
-                    position: relative;
-                }
-                .watermark { position: absolute; inset: 0; display: flex; align-items: flex-end; justify-content: flex-end; padding: 0 2mm 12mm; color: #4855b8; opacity: .22; pointer-events: none; z-index: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-                .watermark-mark { width: 62mm; min-height: 40mm; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; border: 2px solid currentColor; border-radius: 50%; text-align: center; transform: rotate(-24deg); }
-                .watermark-emblem { width: 18mm; height: 22mm; display: grid; place-items: center; border: 2px solid currentColor; border-radius: 50% 50% 45% 45%; font-size: 10px; font-weight: 900; }
-                .watermark-name { font-size: 17px; font-weight: 900; letter-spacing: 1px; }
-                body > :not(.watermark) { position: relative; z-index: 1; }
-                .bill-header {
-                    text-align: center;
-                    border-bottom: 1px dashed #000;
-                    padding-bottom: 7px;
-                    margin-bottom: 10px;
-                }
-                .bill-header h1 {
-                    margin: 0;
-                    font-size: 18px;
-                }
-                .bill-header p {
-                    margin: 5px 0;
-                    font-size: 12px;
-                }
-                .bill-item {
-                    display: flex;
-                    justify-content: space-between;
-                    gap: 4px;
-                    padding: 5px 0;
-                    border-bottom: 1px dotted #bbb;
-                }
-                .bill-item-name {
-                    flex: 1;
-                    overflow-wrap: anywhere;
-                }
-                .bill-item-qty {
-                    margin: 0 3px;
-                    white-space: nowrap;
-                }
-                .bill-totals {
-                    margin-top: 10px;
-                    border-top: 1px dashed #000;
-                    padding-top: 7px;
-                }
-                .bill-total-row {
-                    display: flex;
-                    justify-content: space-between;
-                    padding: 5px 0;
-                }
-                .bill-total-row.final {
-                    font-weight: bold;
-                    font-size: 15px;
-                }
-                .bill-footer {
-                    margin-top: 12px;
-                    text-align: center;
-                    font-size: 10px;
-                    color: #666;
-                }
-                .disclaimer { margin-top: 8px; padding: 5px 2px; border-top: 1px dashed #999; border-bottom: 1px dashed #999; color: #222; font-weight: 700; }
-                @media print {
-                    body { width: 72mm; margin: 0 auto; padding: 3mm; }
-                }
-            </style>
-        </head>
-        <body>
-            <div class="watermark" aria-hidden="true">
-                <div class="watermark-mark">
-                    <span class="watermark-emblem">K.A.N</span>
-                    <span class="watermark-name">EGG MART</span>
-                </div>
-            </div>
-            <div class="bill-header">
-                <h1>K.A.N EGG MART</h1>
-                <p>${getSaleModeLabel(saleType)} Sale</p>
-                <p>Date: ${formatDate(new Date())}</p>
-                <p>Bill No: ${generateId().substr(0, 8).toUpperCase()}</p>
-            </div>
-            
-            <div class="bill-items">
-                ${cart.map(item => `
-                    <div class="bill-item">
-                        <span class="bill-item-name">${escapeHtml(item.name)}<br><small>${getSaleModeLabel(item.saleType || 'retail')}</small></span>
-                        <span class="bill-item-qty">${item.quantity} x ${formatCurrency(item.price)}</span>
-                        <span>${formatCurrency(item.price * item.quantity)}</span>
-                    </div>
-                `).join('')}
-            </div>
-            
-            <div class="bill-totals">
-                <div class="bill-total-row">
-                    <span>Subtotal:</span>
-                    <span>${formatCurrency(totals.subtotal)}</span>
-                </div>
-                <div class="bill-total-row">
-                    <span>Tax:</span>
-                    <span>${formatCurrency(totals.tax)}</span>
-                </div>
-                <div class="bill-total-row final">
-                    <span>Total:</span>
-                    <span>${formatCurrency(totals.total)}</span>
-                </div>
-            </div>
-            
-            <div class="bill-footer">
-                <p class="disclaimer">No returns, refunds, or exchanges.</p>
-                <p>Thank you for your purchase!</p>
-                <p>Visit us again</p>
-            </div>
-        </body>
-        </html>
-    `;
-    
-    printWindow.document.write(billHtml);
-    printWindow.document.close();
-    printWindow.focus();
-    
-    setTimeout(() => {
-        printWindow.print();
-    }, 250);
+    printSale(lastSale);
 }
 
 // Initialize cart page

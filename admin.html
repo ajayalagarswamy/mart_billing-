@@ -149,7 +149,7 @@
             <div class="form-group" style="margin-top: 25px;">
                 <label for="qr-code-upload">Static QR Code Image (Optional)</label>
                 <p style="font-size: 14px; color: #666; margin-bottom: 10px;">
-                    Upload your real payment QR before accepting live payments. Until a real UPI ID or QR is configured, checkout shows a non-scannable demo QR and prevents UPI payments from being recorded.
+                    Upload your real payment QR or set a UPI ID before accepting live payments. Without either, checkout shows a non-scannable demo QR; Payment Done records a local demo sale only.
                 </p>
                 <input type="file" id="qr-code-upload" accept="image/*" onchange="handleQRCodeUpload(event)" style="margin-bottom: 10px;">
                 <div id="qr-code-preview" style="margin-top: 15px; display: none;">

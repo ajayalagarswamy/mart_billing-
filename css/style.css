@@ -613,6 +613,32 @@ nav {
     touch-action: manipulation;
 }
 
+.category-browse-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-decoration: none;
+}
+
+.category-card-image {
+    display: grid;
+    place-items: center;
+    background: radial-gradient(circle at 50% 42%, #fff8df 0 30%, #e8f2e7 70%, #d2e3d3 100%);
+}
+
+.category-card-image span {
+    font-size: 76px;
+    line-height: 1;
+    filter: drop-shadow(0 8px 10px rgba(23, 75, 55, 0.18));
+}
+
+.category-card-description {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+    line-height: 1.5;
+}
+
 .add-to-cart-btn:hover {
     transform: translateY(-2px);
     box-shadow: 0 6px 20px rgba(23, 75, 55, 0.3);
@@ -1273,12 +1299,12 @@ nav {
 
 .confetti-piece {
     position: absolute;
-    top: -20px;
+    top: var(--top);
     left: var(--left);
     width: 10px;
     height: 16px;
     background: var(--color);
-    animation: confetti-fall var(--duration) linear var(--delay) forwards;
+    animation: confetti-blast var(--duration) cubic-bezier(0.18, 0.65, 0.35, 1) var(--delay) forwards;
 }
 
 @keyframes successPop {
@@ -1291,8 +1317,10 @@ nav {
     to { transform: rotate(5deg) scale(1.04); }
 }
 
-@keyframes confetti-fall {
-    to { transform: translate3d(var(--drift), 110vh, 0) rotate(720deg); }
+@keyframes confetti-blast {
+    0% { opacity: 1; transform: translate3d(0, 0, 0) rotate(0) scale(0.6); }
+    35% { opacity: 1; transform: translate3d(var(--drift-x), var(--drift-y), 0) rotate(var(--rotation)) scale(1); }
+    100% { opacity: 0; transform: translate3d(var(--drift-x), calc(var(--drift-y) + var(--fall)), 0) rotate(var(--rotation)) scale(0.7); }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1441,7 +1469,7 @@ nav {
 .demo-qr-warning {
     margin: 8px 0 0;
     color: #a33b2c !important;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 800;
     letter-spacing: 0.4px;
     text-align: center;

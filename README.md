@@ -52,17 +52,17 @@ The application comes pre-loaded with:
 
 ### For Customers:
 1. On the Menu page, choose Retail or Wholesale before adding products; the cart updates to the selected prices
-2. Enter a quantity on the Menu page before adding an item; Bakery, Grocery, and Dairy quantities are entered after selecting the product, brand, and pack size
+2. The Main Menu shows Dairy, Bakery, and Grocery category cards, not their individual products. Open a category page to browse its products and brands, choose a pack size and quantity, and add the product to your cart
 3. Go to Cart page to review items
 4. Adjust quantities or remove items
-5. Click "Pay Now" to see QR code
-6. Scan QR code with UPI app to pay
-7. Click "Payment Done" after payment
-8. Use "Print Bill" to print receipt
+5. Click "Pay Now" and select UPI or Cash
+6. For live UPI payments, configure a real UPI ID or QR in Manage Menu, scan it, and verify the transfer before tapping "Payment Done"
+7. Without real UPI details, checkout displays a non-scannable demo QR; tapping "Payment Done" records a demo sale locally and does not process a payment
+8. Use "Print receipt" after confirming the sale
 
 ### For Admin:
 1. **Manage Menu**: Add, edit, or delete menu items
-2. **Set Products and Prices**: Select a saved brand or add a new one for Bakery, Grocery, and Dairy products. Saved brands remain available for future entries. Retail price defaults to MRP and can be edited; wholesale price is separate.
+2. **Set Products and Prices**: Select a saved brand or add a new one for Bakery, Grocery, and Dairy products. Saved brands are maintained separately by category, and those products appear only on their matching category page. Retail price defaults to MRP and can be edited; wholesale price is separate.
 3. **Set UPI ID**: Configure your UPI ID for payments
 4. **View Sales**: Check monthly sales reports and filter by retail or wholesale
 5. **Export Data**: Export sales data to CSV
@@ -72,6 +72,7 @@ The application comes pre-loaded with:
 ```
 K.A.N EGG MART/
 ├── index.html              # Home page with menu
+├── category.html           # Category shopping page (Dairy, Bakery, Grocery)
 ├── cart.html               # Cart and billing page
 ├── admin.html              # Menu management
 ├── sales-report.html       # Sales reports
@@ -116,6 +117,7 @@ Works on all modern browsers:
 
 - Product images are optional - the app will show a placeholder if image is missing
 - UPI QR codes are generated dynamically based on the configured UPI ID
+- The fallback demo QR is not scannable and never processes a payment; demo sales are labeled in checkout and sales records
 - Sales reports filter by month and year
 - Bills can be printed directly from the browser
 - Wholesale prices default to the retail price until changed in Manage Menu; both sale types use the shared inventory

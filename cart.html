@@ -63,15 +63,8 @@
             </div>
             <p class="billing-disclaimer">No returns, refunds, or exchanges.</p>
 
-            <!-- Payment status (shows when payment done in cash) -->
-            <div id="payment-status" style="display:none; margin-top:10px; align-items:center;">
-                <img id="cash-icon-small" src="images/cash.svg" alt="Cash" style="width:28px;height:28px;vertical-align:middle;margin-right:8px;display:inline-block;"> 
-                <span id="payment-status-text" style="vertical-align:middle;color:#2e7d32;font-weight:600">Paid in Cash</span>
-            </div>
-
             <div class="bill-actions">
                 <button class="btn btn-danger" onclick="clearCart()">Clear Cart</button>
-                <button class="btn btn-secondary" onclick="printBill()">Print Bill</button>
                 <button class="btn btn-primary" onclick="processPayment()">Pay Now</button>
             </div>
         </div>
@@ -95,8 +88,8 @@
                 <img src="images/cash-payment.svg" alt="">
                 <span>Cash payment, made easy</span>
             </div>
-            <p id="upi-info" style="font-size: 14px; color: #666;">UPI ID: <strong id="payment-upi-id">Demo mode — no payment ID configured</strong></p>
-            <p id="qr-hint" style="font-size: 14px; color: #666;">Demo QR preview only — not for payment.</p>
+            <p id="upi-info" style="font-size: 14px; color: #666;">UPI ID: <strong id="payment-upi-id">Not configured</strong></p>
+            <p id="qr-hint" style="font-size: 14px; color: #666;">Verify the payment is received before tapping Payment Done.</p>
             <div id="qr-code-container">
                 <!-- QR code will be generated here -->
             </div>
@@ -126,6 +119,10 @@
             <h2 id="payment-success-title">Thank you!</h2>
             <p class="success-details"><span id="success-sale-type">Retail</span> sale · <span id="success-payment-method">UPI</span></p>
             <p class="success-amount" id="success-payment-amount">₹0.00</p>
+            <div id="payment-status" style="display:none; margin:12px auto; align-items:center; justify-content:center;">
+                <img id="cash-icon-small" src="images/cash.svg" alt="" style="width:28px;height:28px;vertical-align:middle;margin-right:8px;display:inline-block;">
+                <span id="payment-status-text" style="vertical-align:middle;color:#2e7d32;font-weight:600">Payment completed</span>
+            </div>
             <div class="success-actions">
                 <button type="button" class="btn btn-secondary" onclick="closePaymentSuccess()">Done</button>
                 <button type="button" class="btn btn-primary" id="print-success-bill">Print receipt</button>

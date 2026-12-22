@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop Products - K.A.N EGG MART</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <header>
+        <nav>
+            <a class="logo" href="index.html" aria-label="K.A.N Egg Mart home">
+                <img src="images/kan-brand-mark.svg" alt="" width="48" height="48">
+                <span class="logo-copy">
+                    <span class="logo-name">K.A.N EGG MART</span>
+                    <span class="logo-tagline">FRESH PICKS · EASY CHECKOUT</span>
+                </span>
+            </a>
+            <ul class="nav-links">
+                <li><a href="index.html">Menu</a></li>
+                <li><a href="cart.html" class="cart-link">
+                    <span class="cart-link-text">Cart</span>
+                    <span class="cart-count">0</span>
+                    <span class="cart-total">₹0</span>
+                </a></li>
+                <li><a href="admin.html">Manage Menu</a></li>
+                <li><a href="sales-report.html">Sales Report</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="store-hero" aria-labelledby="category-page-title">
+            <div class="store-hero-copy">
+                <p class="store-kicker">K.A.N EGG MART <span>·</span> SHOP BY CATEGORY</p>
+                <h1 id="category-page-title">Shop Products</h1>
+                <p id="category-page-description" class="store-hero-description"></p>
+                <div class="store-hero-actions">
+                    <a class="btn btn-primary" href="index.html">← Back to Main Menu</a>
+                    <a class="store-cart-link" href="cart.html">View your cart <span aria-hidden="true">→</span></a>
+                </div>
+            </div>
+            <div class="store-hero-art" aria-hidden="true">
+                <div class="store-hero-orbit"></div>
+                <img src="images/kan-brand-mark.svg" alt="">
+                <span class="store-hero-art-label">GOODNESS FOR EVERYDAY</span>
+            </div>
+        </section>
+
+        <h2 class="page-title" id="category-products-title">Products</h2>
+        <div id="menu-container" class="menu-container" data-category-page>
+            <!-- Category products will be loaded here -->
+        </div>
+    </main>
+
+    <script src="js/utils.js"></script>
+    <script src="js/menu.js"></script>
+</body>
+</html>
