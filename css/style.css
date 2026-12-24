@@ -2242,6 +2242,325 @@ nav {
     }
 }
 
+@media (max-width: 768px) {
+    .container {
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-left: max(12px, env(safe-area-inset-left));
+    }
+
+    header {
+        padding: 8px 0;
+        margin-bottom: 18px;
+    }
+
+    nav {
+        align-items: stretch;
+        gap: 8px;
+        min-width: 0;
+        padding-right: max(12px, env(safe-area-inset-right));
+        padding-left: max(12px, env(safe-area-inset-left));
+    }
+
+    .logo {
+        align-self: flex-start;
+    }
+
+    .nav-links {
+        width: 100%;
+        min-width: 0;
+        max-width: 100%;
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 4px;
+        overflow-x: auto;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .nav-links::-webkit-scrollbar {
+        display: none;
+    }
+
+    .nav-links li {
+        flex: 0 0 auto;
+    }
+
+    .nav-links a {
+        display: inline-flex;
+        min-height: 44px;
+        align-items: center;
+        padding: 8px 12px;
+        white-space: nowrap;
+    }
+
+    .cart-link {
+        min-width: 0;
+        flex-wrap: nowrap;
+        gap: 7px;
+    }
+
+    .cart-link-text,
+    .cart-total {
+        width: auto;
+        margin: 0;
+        text-align: left;
+    }
+
+    .menu-container {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .menu-items-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .menu-item-card,
+    .admin-item-card,
+    .item-info,
+    .admin-item-details {
+        min-width: 0;
+    }
+
+    .menu-order-controls {
+        flex-wrap: wrap;
+    }
+
+    .menu-quantity-input {
+        width: min(90px, 100%);
+    }
+
+    .add-to-cart-btn {
+        width: 100%;
+        max-width: none;
+        min-height: 44px;
+        padding: 10px 8px;
+        font-size: 14px;
+    }
+
+    .white-egg-price-options {
+        width: 100%;
+        flex-wrap: wrap;
+    }
+
+    .white-egg-price-btn {
+        min-width: 110px;
+    }
+
+    .sale-mode-selector {
+        width: min(100%, 440px);
+        flex-wrap: wrap;
+        margin-top: 0;
+    }
+
+    .admin-item-card {
+        display: grid;
+        grid-template-columns: 64px minmax(0, 1fr);
+        gap: 12px;
+        padding: 14px;
+    }
+
+    .admin-item-image {
+        width: 64px;
+        height: 64px;
+    }
+
+    .admin-item-actions {
+        grid-column: 1 / -1;
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+        gap: 8px;
+    }
+
+    .admin-item-actions button {
+        min-height: 44px;
+        padding: 8px;
+    }
+
+    .admin-item-details input {
+        width: 100% !important;
+        min-width: 0;
+    }
+
+    .report-filters {
+        align-items: stretch;
+        padding: 18px;
+    }
+
+    .filter-group {
+        min-width: 0;
+    }
+
+    .filter-group input,
+    .filter-group select {
+        width: 100%;
+        min-width: 0;
+        min-height: 44px;
+    }
+
+    #filter-custom > div {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .sales-by-item,
+    .daily-breakdown {
+        overflow-x: auto;
+        padding: 18px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .sales-by-item .sales-table,
+    .daily-breakdown .sales-table {
+        min-width: 540px;
+    }
+
+    .bill-history-table {
+        min-width: 680px;
+    }
+
+    .bill-history-table .btn {
+        width: auto;
+        min-height: 40px;
+        padding: 8px 10px;
+    }
+
+    .bill-history-table td:last-child {
+        white-space: nowrap;
+    }
+
+    .payment-modal {
+        padding: 16px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
+    .modal-content {
+        width: 100%;
+        max-width: 460px;
+        max-height: calc(100vh - 32px);
+        max-height: calc(100dvh - 32px);
+        overflow-y: auto;
+        margin: auto;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .modal-actions,
+    .product-selection-actions {
+        flex-wrap: wrap;
+    }
+
+    .modal-actions .btn,
+    .product-selection-actions .btn {
+        width: auto;
+        min-height: 44px;
+        flex: 1 1 140px;
+    }
+
+    .bill-actions .btn {
+        min-height: 48px;
+    }
+}
+
+@media (max-width: 480px) {
+    .nav-links {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        overflow: visible;
+    }
+
+    .nav-links li {
+        min-width: 0;
+    }
+
+    .nav-links a {
+        width: 100%;
+        justify-content: center;
+        padding: 8px;
+    }
+
+    .page-title {
+        overflow-wrap: anywhere;
+    }
+
+    .store-hero {
+        padding: 20px;
+    }
+
+    .store-hero-actions {
+        align-items: stretch;
+        gap: 12px;
+    }
+
+    .store-hero-actions .btn {
+        width: 100%;
+    }
+
+    .menu-container,
+    .menu-items-list {
+        gap: 10px;
+    }
+
+    .item-info {
+        gap: 8px;
+        padding: 10px 8px;
+    }
+
+    .item-info h3 {
+        overflow-wrap: anywhere;
+    }
+
+    .item-price {
+        margin-bottom: 6px;
+    }
+
+    .menu-quantity-input {
+        width: 74px;
+        min-width: 0;
+    }
+
+    .cart-item-controls {
+        justify-content: flex-start;
+        gap: 8px;
+    }
+
+    .remove-btn {
+        min-height: 44px;
+    }
+
+    .admin-section h2,
+    .sales-by-item h3,
+    .daily-breakdown h3 {
+        font-size: 20px;
+    }
+
+    .admin-item-actions {
+        grid-template-columns: 1fr;
+    }
+
+    .summary-card {
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .report-filters {
+        padding: 14px;
+    }
+
+    .sales-by-item,
+    .daily-breakdown {
+        padding: 14px;
+    }
+
+    .product-selection-form {
+        padding: 20px;
+    }
+
+    .payment-success-modal {
+        padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+    }
+}
+
 @media print {
     body {
         background: white;
