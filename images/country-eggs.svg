@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 440" role="img">
+  <defs>
+    <linearGradient id="background" x2="0" y2="1">
+      <stop stop-color="#fff5e8"/>
+      <stop offset="1" stop-color="#ead3ad"/>
+    </linearGradient>
+    <linearGradient id="shell" x2=".9" y2="1">
+      <stop stop-color="#fff2d6"/>
+      <stop offset="1" stop-color="#d99c57"/>
+    </linearGradient>
+  </defs>
+  <rect width="640" height="440" rx="34" fill="url(#background)"/>
+  <ellipse cx="320" cy="356" rx="228" ry="38" fill="#735235" opacity=".16"/>
+  <path d="M92 264q0-24 26-24h404q26 0 26 24v74q0 26-26 26H118q-26 0-26-26z" fill="#c99a65" stroke="#ad7c48" stroke-width="5"/>
+  <g fill="url(#shell)" stroke="#b57f4d" stroke-width="4">
+    <path d="M144 267c0-54 27-117 66-117s66 63 66 117c0 38-27 61-66 61s-66-23-66-61z"/>
+    <path d="M253 246c0-58 28-127 67-127s67 69 67 127c0 42-28 66-67 66s-67-24-67-66z"/>
+    <path d="M363 267c0-54 27-117 66-117s66 63 66 117c0 38-27 61-66 61s-66-23-66-61z"/>
+  </g>
+  <g fill="#fff8e9" opacity=".62">
+    <ellipse cx="184" cy="220" rx="13" ry="31"/>
+    <ellipse cx="293" cy="194" rx="14" ry="34"/>
+    <ellipse cx="403" cy="220" rx="13" ry="31"/>
+  </g>
+</svg>

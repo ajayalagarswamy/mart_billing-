@@ -187,7 +187,7 @@ function initializeDefaultData() {
                 price: 50,
                 stock: 100,
                 stockDate: getCurrentDate(),
-                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/White_chicken_eggs.jpg/500px-White_chicken_eggs.jpg',
+                image: 'images/white-eggs.svg',
                 category: 'eggs'
             },
             {
@@ -196,7 +196,7 @@ function initializeDefaultData() {
                 price: 60,
                 stock: 80,
                 stockDate: getCurrentDate(),
-                image: 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Country_Eggs_in_Salem.jpg/500px-Country_Eggs_in_Salem.jpg',
+                image: 'images/country-eggs.svg',
                 category: 'eggs'
             },
             {
@@ -205,7 +205,7 @@ function initializeDefaultData() {
                 price: 80,
                 stock: 50,
                 stockDate: getCurrentDate(),
-                image: 'https://live.staticflickr.com/54/192717282_e1bd3012ae_b.jpg',
+                image: 'images/quail-eggs.svg',
                 category: 'eggs'
             },
             {
@@ -251,14 +251,23 @@ function initializeDefaultData() {
     const menuItems = getFromStorage('menuItems') || [];
     let menuItemsChanged = false;
     const oldDefaultImages = {
-        'White Eggs': 'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=500&h=500&fit=crop&q=80',
-        'Country Eggs': 'https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?w=500&h=500&fit=crop&q=80',
-        'Quail Eggs': 'https://images.unsplash.com/photo-1606041008023-472dfb5e530f?w=500&h=500&fit=crop&q=80'
+        'White Eggs': [
+            'https://images.unsplash.com/photo-1582722872445-44dc5f7e3c8f?w=500&h=500&fit=crop&q=80',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/White_chicken_eggs.jpg/500px-White_chicken_eggs.jpg'
+        ],
+        'Country Eggs': [
+            'https://images.unsplash.com/photo-1518568814500-bf0f8d125f46?w=500&h=500&fit=crop&q=80',
+            'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Country_Eggs_in_Salem.jpg/500px-Country_Eggs_in_Salem.jpg'
+        ],
+        'Quail Eggs': [
+            'https://images.unsplash.com/photo-1606041008023-472dfb5e530f?w=500&h=500&fit=crop&q=80',
+            'https://live.staticflickr.com/54/192717282_e1bd3012ae_b.jpg'
+        ]
     };
     const correctedDefaultImages = {
-        'White Eggs': 'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/White_chicken_eggs.jpg/500px-White_chicken_eggs.jpg',
-        'Country Eggs': 'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Country_Eggs_in_Salem.jpg/500px-Country_Eggs_in_Salem.jpg',
-        'Quail Eggs': 'https://live.staticflickr.com/54/192717282_e1bd3012ae_b.jpg'
+        'White Eggs': 'images/white-eggs.svg',
+        'Country Eggs': 'images/country-eggs.svg',
+        'Quail Eggs': 'images/quail-eggs.svg'
     };
     menuItems.forEach(item => {
         if (item.wholesalePrice === undefined || item.wholesalePrice === null || item.wholesalePrice === '') {
@@ -287,7 +296,7 @@ function initializeDefaultData() {
                 menuItemsChanged = true;
             }
         }
-        if (oldDefaultImages[item.name] && item.image === oldDefaultImages[item.name]) {
+        if (oldDefaultImages[item.name]?.includes(item.image)) {
             item.image = correctedDefaultImages[item.name];
             menuItemsChanged = true;
         }

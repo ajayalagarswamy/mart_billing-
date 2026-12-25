@@ -224,7 +224,7 @@ nav {
     margin: 0 auto;
     padding: 0 20px;
     display: flex;
-    justify-content: space-between;
+    justify-content: flex-start;
     align-items: center;
     flex-wrap: wrap;
     gap: 15px;
@@ -272,11 +272,41 @@ nav {
 
 .nav-links {
     display: flex;
+    margin-left: auto;
     gap: 20px;
     list-style: none;
     align-items: center;
     flex-wrap: wrap;
     justify-content: center;
+}
+
+.site-clock {
+    order: 1;
+    display: grid;
+    justify-items: center;
+    gap: 1px;
+    padding: 6px 12px;
+    border: 1px solid rgba(23, 75, 55, 0.12);
+    border-radius: 12px;
+    background: rgba(246, 245, 239, 0.78);
+    color: var(--brand-forest-dark);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.35;
+    white-space: nowrap;
+}
+
+.site-clock time + time {
+    color: var(--brand-leaf);
+    font-size: 14px;
+    font-weight: 800;
+}
+
+.festive-greeting {
+    color: #a93632;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
 }
 
 .nav-links a {
@@ -370,12 +400,16 @@ nav {
 .menu-container {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+    grid-auto-rows: 1fr;
     gap: 25px;
     margin-bottom: 30px;
     scroll-margin-top: 110px;
 }
 
 .menu-item-card {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
     background: white;
     border-radius: 20px;
     overflow: hidden;
@@ -444,6 +478,7 @@ nav {
 }
 
 .item-info {
+    flex: 1;
     padding: 20px;
     display: flex;
     flex-direction: column;
@@ -524,18 +559,6 @@ nav {
     border-bottom: 7px solid currentColor;
     border-left: 4px solid transparent;
     content: "";
-}
-
-.photo-credit {
-    color: #64748b;
-    font-size: 10px;
-    line-height: 1.3;
-    text-decoration: none;
-}
-
-.photo-credit:hover {
-    color: #4c51bf;
-    text-decoration: underline;
 }
 
 .menu-item-brand {
@@ -1496,6 +1519,81 @@ nav {
     font-size: 14px;
 }
 
+body.is-festive header {
+    border-bottom-color: rgba(169, 54, 50, 0.35);
+    box-shadow: 0 4px 22px rgba(25, 52, 39, 0.1), 0 2px 0 rgba(232, 189, 98, 0.55);
+}
+
+body.is-festive .site-clock {
+    border-color: rgba(169, 54, 50, 0.25);
+    background: linear-gradient(135deg, #fff8f1, #f1f8f2);
+}
+
+body.is-festive .store-hero {
+    background:
+        radial-gradient(circle at 84% 26%, rgba(232, 189, 98, 0.27), transparent 26%),
+        radial-gradient(circle at 8% 95%, rgba(169, 54, 50, 0.22), transparent 30%),
+        linear-gradient(118deg, #103b2b, #174b37 64%, #347552);
+}
+
+#holiday-celebration {
+    position: fixed;
+    inset: 0;
+    z-index: 99;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+}
+
+body.is-new-year header {
+    border-bottom-color: rgba(232, 189, 98, 0.6);
+    box-shadow: 0 4px 22px rgba(25, 52, 39, 0.1), 0 2px 0 rgba(200, 71, 58, 0.5);
+}
+
+body.is-new-year .festive-greeting {
+    color: #a93632;
+    text-transform: uppercase;
+}
+
+body.is-new-year .store-hero {
+    background:
+        radial-gradient(circle at 84% 26%, rgba(232, 189, 98, 0.32), transparent 26%),
+        radial-gradient(circle at 8% 95%, rgba(200, 71, 58, 0.24), transparent 30%),
+        linear-gradient(118deg, #103b2b, #174b37 64%, #347552);
+}
+
+@media (max-width: 768px) {
+    .site-clock {
+        align-self: flex-end;
+        margin-top: -52px;
+        margin-right: 2px;
+        padding: 4px 9px;
+        font-size: 10px;
+    }
+
+    .site-clock time + time {
+        font-size: 12px;
+    }
+
+    .festive-greeting {
+        font-size: 9px;
+    }
+}
+
+@media (max-width: 480px) {
+    .site-clock {
+        align-self: flex-end;
+        margin: 0;
+        padding: 3px 8px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #holiday-celebration {
+        display: none;
+    }
+}
+
 .modal-actions {
     display: flex;
     gap: 10px;
@@ -1941,11 +2039,18 @@ nav {
     }
     
     nav {
+        display: flex;
         flex-direction: column;
         gap: 15px;
     }
+
+    .site-clock {
+        order: 0;
+    }
     
     .nav-links {
+        order: 1;
+        margin-left: 0;
         flex-wrap: wrap;
         justify-content: center;
         gap: 10px;
@@ -2254,6 +2359,7 @@ nav {
     }
 
     nav {
+        display: flex;
         align-items: stretch;
         gap: 8px;
         min-width: 0;
@@ -2266,6 +2372,8 @@ nav {
     }
 
     .nav-links {
+        order: 1;
+        margin-left: 0;
         width: 100%;
         min-width: 0;
         max-width: 100%;

@@ -1,24 +1,5 @@
 // Menu display and cart functionality
 
-function getDefaultImageCredit(imageUrl) {
-    const credits = {
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/6/67/White_chicken_eggs.jpg/500px-White_chicken_eggs.jpg': {
-            text: 'Photo: Santeri Viinamäki · CC BY-SA 4.0',
-            url: 'https://commons.wikimedia.org/wiki/File:White_chicken_eggs.jpg'
-        },
-        'https://upload.wikimedia.org/wikipedia/commons/thumb/e/e6/Country_Eggs_in_Salem.jpg/500px-Country_Eggs_in_Salem.jpg': {
-            text: 'Photo: Thamizhpparithi Maari · CC BY-SA 4.0',
-            url: 'https://commons.wikimedia.org/wiki/File:Country_Eggs_in_Salem.jpg'
-        },
-        'https://live.staticflickr.com/54/192717282_e1bd3012ae_b.jpg': {
-            text: 'Photo: RatRanch · CC BY 2.0',
-            url: 'https://www.flickr.com/photos/31696772@N00/192717282'
-        }
-    };
-    const credit = Object.prototype.hasOwnProperty.call(credits, imageUrl) ? credits[imageUrl] : null;
-    return credit ? `<a class="photo-credit" href="${credit.url}" target="_blank" rel="noopener noreferrer">${credit.text}</a>` : '';
-}
-
 // Load and display menu items
 function loadMenu() {
     const allMenuItems = getFromStorage('menuItems') || [];
@@ -44,6 +25,11 @@ function loadMenu() {
 
     const productCards = menuItems
         .filter(item => !requiresProductSelection(item))
+        .sort((left, right) => {
+            const leftIsEggs = normalizeMenuValue(left.category) === 'eggs';
+            const rightIsEggs = normalizeMenuValue(right.category) === 'eggs';
+            return Number(rightIsEggs) - Number(leftIsEggs);
+        })
         .map(item => {
         const currentQuantity = cart
             .filter(cartItem => cartItem.itemId === item.id)
@@ -69,7 +55,6 @@ function loadMenu() {
                         <h3>${escapeHtml(item.name)}</h3>
                         <span class="menu-item-category">${escapeHtml(item.category || 'Fresh picks')}</span>
                         ${getDietTypeBadge(item.dietType)}
-                        ${getDefaultImageCredit(item.image)}
                         <div style="font-size:13px; color:${outOfStock ? '#d9534f' : '#666'}; font-weight:600;">
                             ${outOfStock ? 'Out of stock' : `Stock: ${availableStock}`}
                         </div>
@@ -103,7 +88,6 @@ function loadMenu() {
                 <span class="menu-item-category">${item.category || 'Fresh picks'}</span>
                 ${getDietTypeBadge(item.dietType)}
                 ${item.brand ? `<span class="menu-item-brand">${escapeHtml(item.brand)}</span>` : ''}
-                ${getDefaultImageCredit(item.image)}
                 <p class="item-price">${formatCurrency(price)}</p>
                 <div style="font-size:13px; color:${outOfStock ? '#d9534f' : '#666'}; font-weight:600;">${outOfStock ? 'Out of stock' : 'Stock: ' + availableStock}</div>
                 ${currentQuantity > 0 ? `<p class="menu-item-category">${currentQuantity} in cart</p>` : ''}

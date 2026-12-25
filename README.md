@@ -91,6 +91,7 @@ K.A.N EGG MART/
 
 All data is stored in browser's localStorage:
 - Menu items
+- Retail and wholesale prices (retained in this browser until changed or browser data is cleared)
 - Cart contents
 - Sales records
 - UPI ID configuration
