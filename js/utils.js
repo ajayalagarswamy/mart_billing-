@@ -410,7 +410,7 @@ function printSale(sale) {
             <div class="items">
                 ${sale.items.map(it => `
                     <div class="item">
-                        <div style="flex:1">${escapeHtml(it.name)} <small style="color:#666;">x${it.quantity}</small></div>
+                        <div style="flex:1">${escapeHtml(it.name)} <small style="color:#666;">x${it.quantity} @ ${formatCurrency(it.price)} each</small></div>
                         <div style="min-width:90px; text-align:right">${formatCurrency(it.price * it.quantity)}</div>
                     </div>
                 `).join('')}
